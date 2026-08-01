@@ -1,0 +1,217 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Special Request ✨</title>
+  <style>
+    :root {
+      --bg-color: #ffe6ea;
+      --card-bg: #ffffff;
+      --primary-color: #ff4d6d;
+      --primary-hover: #ff758f;
+      --text-color: #590d22;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+    }
+
+    body {
+      background-color: var(--bg-color);
+      min-height: 100vh;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      overflow: hidden;
+      position: relative;
+    }
+
+    /* Floating Hearts Background */
+    .bg-heart {
+      position: absolute;
+      color: rgba(255, 77, 109, 0.2);
+      font-size: 24px;
+      animation: floatUp 6s linear infinite;
+      user-select: none;
+      z-index: 1;
+    }
+
+    @keyframes floatUp {
+      0% {
+        transform: translateY(100vh) scale(0.8);
+        opacity: 0;
+      }
+      50% {
+        opacity: 0.8;
+      }
+      100% {
+        transform: translateY(-10vh) scale(1.2);
+        opacity: 0;
+      }
+    }
+
+    /* Card Box */
+    .card {
+      background: var(--card-bg);
+      padding: 40px 30px;
+      border-radius: 24px;
+      box-shadow: 0 20px 40px rgba(255, 77, 109, 0.15);
+      text-align: center;
+      max-width: 420px;
+      width: 90%;
+      z-index: 10;
+      transition: all 0.3s ease;
+    }
+
+    .card img {
+      width: 140px;
+      height: 140px;
+      margin-bottom: 20px;
+      border-radius: 50%;
+      object-fit: cover;
+    }
+
+    h1 {
+      color: var(--text-color);
+      font-size: 1.8rem;
+      margin-bottom: 12px;
+    }
+
+    p {
+      color: #800f2f;
+      font-size: 1rem;
+      margin-bottom: 28px;
+    }
+
+    /* Buttons */
+    .btn-container {
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      gap: 20px;
+      position: relative;
+      min-height: 50px;
+    }
+
+    .btn {
+      padding: 12px 32px;
+      font-size: 1.1rem;
+      font-weight: bold;
+      border: none;
+      border-radius: 50px;
+      cursor: pointer;
+      transition: transform 0.2s ease, background-color 0.2s ease;
+    }
+
+    .btn-yes {
+      background-color: var(--primary-color);
+      color: white;
+      box-shadow: 0 4px 15px rgba(255, 77, 109, 0.4);
+    }
+
+    .btn-yes:hover {
+      background-color: var(--primary-hover);
+      transform: scale(1.08);
+    }
+
+    .btn-no {
+      background-color: #c9c9c9;
+      color: #4a4a4a;
+      position: absolute;
+      transition: all 0.15s ease-out;
+    }
+
+    /* Celebration State */
+    .hidden {
+      display: none;
+    }
+  </style>
+</head>
+<body>
+
+  <!-- Card Container -->
+  <div class="card" id="requestCard">
+    <img src="please.png" alt="Cute Cat" id="cardImg">
+    <h1 id="title">Next Year Tere Paise Se Ghuwahati Ghuma Dena 🥺</h1>
+    <p id="subtitle">Pleeeeese!</p>
+
+    <div class="btn-container" id="btnContainer">
+      <button class="btn btn-yes" id="yesBtn">ok! ✨</button>
+      <button class="btn btn-no" id="noBtn">No 😢</button>
+    </div>
+  </div>
+
+  <script>
+    // -------------------------------------------------------------
+    // CONFIGURATION
+    // Change "my-secret-cute-topic-123" to your own unique ntfy topic name!
+    // -------------------------------------------------------------
+    const NTFY_TOPIC = "YXNoaQ";
+
+    const yesBtn = document.getElementById('yesBtn');
+    const noBtn = document.getElementById('noBtn');
+    const cardImg = document.getElementById('cardImg');
+    const title = document.getElementById('title');
+    const subtitle = document.getElementById('subtitle');
+
+    // Make the "No" button run away when hovered or touched
+    function moveNoBtn() {
+      const x = Math.random() * (window.innerWidth - noBtn.offsetWidth - 40) - (window.innerWidth / 2) + noBtn.offsetWidth;
+      const y = Math.random() * (window.innerHeight - noBtn.offsetHeight - 40) - (window.innerHeight / 2) + noBtn.offsetHeight;
+      
+      noBtn.style.transform = `translate(${x}px, ${y}px)`;
+    }
+
+    noBtn.addEventListener('mouseenter', moveNoBtn);
+    noBtn.addEventListener('touchstart', (e) => {
+      e.preventDefault();
+      moveNoBtn();
+    });
+
+    // Handle "Yes" click
+    yesBtn.addEventListener('click', () => {
+      // 1. Update page content
+      title.innerText = "YAY! Can't wait! 🎉";
+      subtitle.innerText = "";
+      cardImg.src = "please_img.jpg";
+      noBtn.classList.add('hidden');
+      yesBtn.style.display = 'none';
+
+      // 2. Send ntfy notification
+      sendNtfyNotification();
+    });
+
+    function sendNtfyNotification() {
+      fetch(`https://ntfy.sh/${NTFY_TOPIC}`, {
+        method: 'POST',
+        body: 'He said YES!',
+        headers: {
+          'Title': 'Request Accepted! ✨',
+          'Priority': 'high',
+          'Tags': 'heart,tada,partying_face'
+        }
+      })
+      .then(res => console.log('Notification sent via ntfy!'))
+      .catch(err => console.error('Failed to send notification:', err));
+    }
+
+    // Spawn floating background hearts
+    function createHeart() {
+      const heart = document.createElement('div');
+      heart.classList.add('bg-heart');
+      heart.innerHTML = '💖';
+      heart.style.left = Math.random() * 100 + 'vw';
+      heart.style.animationDuration = Math.random() * 3 + 4 + 's';
+      document.body.appendChild(heart);
+
+      setTimeout(() => heart.remove(), 7000);
+    }
+
+    setInterval(createHeart, 500);
+  </script>
+</body>
+</html>
